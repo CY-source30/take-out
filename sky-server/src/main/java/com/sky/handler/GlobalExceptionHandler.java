@@ -1,8 +1,10 @@
 package com.sky.handler;
 
+import com.sky.constant.MessageConstant;
 import com.sky.exception.BaseException;
 import com.sky.result.Result;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -24,4 +26,16 @@ public class GlobalExceptionHandler {
         return Result.error(ex.getMessage());
     }
 
+    @ExceptionHandler
+    public Result handleDuplicateKeyException(DuplicateKeyException e) {
+        log.error("数据库主键冲突",e);
+        String message = e.getMessage();
+        if (message != null && message.contains("Duplicate entry")) {
+            int i = message.indexOf("Duplicate entry");
+            String errMsg = message.substring(i);
+            String[] arr = errMsg.split(" ");
+            return Result.error(arr[2] + MessageConstant.ACCOUNT_EXISTS);
+        }
+        return Result.error(MessageConstant.UNKNOWN_ERROR);
+    }
 }
