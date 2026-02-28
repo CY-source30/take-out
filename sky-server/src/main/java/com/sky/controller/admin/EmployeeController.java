@@ -4,6 +4,7 @@ import com.sky.constant.JwtClaimsConstant;
 import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
 import com.sky.dto.EmployeePageQueryDTO;
+import com.sky.dto.PasswordEditDTO;
 import com.sky.entity.Employee;
 import com.sky.properties.JwtProperties;
 import com.sky.result.PageResult;
@@ -91,6 +92,36 @@ public class EmployeeController {
         log.info("分页查询中...");
         PageResult pr = employeeService.getEmployeePage(employeePageQueryDTO);
         return Result.success(pr);
+    }
+
+    @ApiOperation("启用禁用状态接口")
+    @PostMapping("/status/{status}")
+    public Result updateEmployeeStatus(@PathVariable Integer status, Long id) {
+        log.info("启用id为{}禁用状态接口：{}", id, status);
+        employeeService.updateEmployeeStatus(status, id);
+        return Result.success();
+    }
+
+    @ApiOperation("根据id查询数据(回显接口)")
+    @GetMapping("/{id}")
+    public Result<Employee> getEmployeeById(@PathVariable Long id) {
+        log.info("根据id查询员工{}信息", id);
+        Employee employee = employeeService.getEmployeeById(id);
+        return Result.success(employee);
+    }
+
+    @ApiOperation("编辑员工信息接口")
+    @PutMapping
+    public Result updateEmployee(@RequestBody EmployeeDTO employeeDTO) {
+        employeeService.updateEmployee(employeeDTO);
+        return Result.success();
+    }
+
+    @ApiOperation("修改用户密码接口")
+    @PutMapping("/editPassword")
+    public Result updatePassword(@RequestBody PasswordEditDTO passwordEditDTO) {
+        employeeService.updatePassword(passwordEditDTO);
+        return Result.success();
     }
 
 }
