@@ -103,16 +103,19 @@ public class DishServiceImpl implements DishService {
     @Override
     @Transactional(rollbackFor =  Exception.class)
     public void addDish(DishDTO dishDTO) {
-        List<DishFlavor> flavors = dishDTO.getFlavors();
-        flavors.forEach(flavor -> {
-            flavor.setDishId(dishDTO.getId());
-        });
-        // 新增菜品的口味
-        dishFlavorsMapper.insertDishFlavors(flavors);
-
         Dish dish = new Dish();
         BeanUtils.copyProperties(dishDTO,dish);
         // 新增菜品
         dishMapper.addDish(dish);
+
+
+        List<DishFlavor> flavors = dishDTO.getFlavors();
+        flavors.forEach(flavor -> {
+            flavor.setDishId(dish.getId());
+        });
+        // 新增菜品的口味
+        dishFlavorsMapper.insertDishFlavors(flavors);
+
+
     }
 }
