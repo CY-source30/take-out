@@ -2,9 +2,11 @@ package com.sky.service.impl;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import com.sky.constant.MessageConstant;
 import com.sky.dto.CategoryDTO;
 import com.sky.dto.CategoryPageQueryDTO;
 import com.sky.entity.Category;
+import com.sky.exception.DeletionNotAllowedException;
 import com.sky.mapper.CategoryMapper;
 import com.sky.result.PageResult;
 import com.sky.service.CategoryService;
@@ -60,6 +62,14 @@ public class CategoryServiceImpl implements CategoryService {
     // 根据id删除分类
     @Override
     public void deleteCategory(Integer id) {
+        Integer setMealCount = categoryMapper.SetMealCountById(id);
+        if (setMealCount > 0) {
+            throw new DeletionNotAllowedException(MessageConstant.CATEGORY_BE_RELATED_BY_SETMEAL);
+        }
+        Integer DishCount = categoryMapper.DishCountById(id);
+        if (DishCount > 0) {
+            throw new DeletionNotAllowedException(MessageConstant.CATEGORY_BE_RELATED_BY_DISH);
+        }
         categoryMapper.deleteCategory(id);
     }
 

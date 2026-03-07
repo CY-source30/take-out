@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.SetMealMapper">
+    <select id="getSetMealList" resultType="com.sky.vo.SetmealVO">
+        select setmeal.id,
+        setmeal.name,
+        setmeal.category_id,
+        setmeal.price,
+        setmeal.image,
+        setmeal.description,
+        setmeal.status,
+        setmeal.update_time,
+        category.name as category_name
+        from setmeal left join category on setmeal.category_id = category.id
+        <where>
+            <if test="name != null and name !=''">and setmeal.name like concat('%',#{name},'%')</if>
+            <if test="categoryId != null">and setmeal.category_id = #{categoryId}</if>
+            <if test="status != null">and setmeal.status = #{status}</if>
+        </where>
+    </select>
+
+    <insert id="addSetMeal" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
+        insert into setmeal (category_id, name, price, status, description, image,
+                             create_time, update_time, create_user, update_user)
+        values (#{categoryId}, #{name}, #{price}, #{status}, #{description},
+                #{image}, #{createTime}, #{updateTime}, #{createUser}, #{updateUser})
+    </insert>
+
+    <select id="getSetMealById" resultType="com.sky.vo.SetmealVO">
+        select setmeal.category_id,
+               category.name as category_name,
+               setmeal.description,
+               setmeal.id,
+               setmeal.image,
+               setmeal.name,
+               setmeal.price,
+               setmeal.status,
+               setmeal.update_time
+        from setmeal
+                 left join category
+                           on setmeal.category_id = category.id
+        where setmeal.id = #{id}
+    </select>
+
+    <delete id="deleteSetMealById">
+        delete from setmeal where id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="updateSetMeal">
+        update setmeal
+        <set>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="image!=null and image != ''">image = #{image},</if>
+            <if test="name != null and name !=''">name = #{name},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="getDishStopCount" resultType="java.lang.Integer">
+        select count(*)
+        from setmeal_dish
+                 left join dish on setmeal_dish.dish_id = dish.id
+        where setmeal_dish.setmeal_id = #{id}
+          and dish.status = 0
+    </select>
+
+    <select id="getSetMealOnSale" resultType="java.lang.Long">
+        select count(*)
+        from setmeal
+        where id in
+        <foreach collection="ids" item="id" separator="," close=")" open="(" >
+            #{id}
+        </foreach>
+        and status = 1
+    </select>
+</mapper>

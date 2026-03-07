@@ -29,4 +29,10 @@ public interface CategoryMapper {
 
     // 根据分类类别查询
     List<Category> getCategoryList(Integer type);
+
+    // 查询有没有关联的套餐
+    Integer SetMealCountById(Integer id);
+
+    // 查询有没有关联的菜品
+    Integer DishCountById(Integer id);
 }

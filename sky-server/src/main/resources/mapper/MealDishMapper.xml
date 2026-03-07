@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.MealDishMapper">
+    <insert id="addMealDish">
+        insert into setmeal_dish (setmeal_id, dish_id, name, price, copies) value
+        <foreach collection="setmealDishes" item="dish" separator=",">
+            (#{dish.setmealId},#{dish.dishId},#{dish.name},#{dish.price},#{dish.copies})
+        </foreach>
+    </insert>
+    <select id="getMealDishes" resultType="com.sky.entity.SetmealDish">
+        select setmeal_dish.copies,
+               setmeal_dish.dish_id,
+               setmeal_dish.id,
+               setmeal_dish.name,
+               setmeal_dish.price,
+               setmeal_dish.setmeal_id
+        from setmeal_dish where setmeal_id = #{id}
+    </select>
+    <delete id="deleteSetMealById">
+        delete from setmeal_dish where setmeal_id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

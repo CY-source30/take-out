@@ -142,6 +142,10 @@ public class EmployeeServiceImpl implements EmployeeService {
         // 校验通过 进入修改密码阶段
         String newPassword = DigestUtils.md5DigestAsHex(passwordEditDTO.getNewPassword().getBytes());
         Employee employee = Employee.builder().id(empId).password(newPassword).build();
-        employeeMapper.updateEmployee(employee);
+        try {
+            employeeMapper.updateEmployee(employee);
+        } catch (Exception e) {
+            throw new PasswordErrorException(MessageConstant.PASSWORD_EDIT_FAILED);
+        }
     }
 }

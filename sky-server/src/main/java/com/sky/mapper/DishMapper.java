@@ -28,4 +28,8 @@ public interface DishMapper {
 
     @AutoFill(value = OperationType.INSERT)
     void addDish(Dish dish);
+
+    long getDishStatus(List<Long> ids);
+
+    long getDishOfSetMeal(List<Long> ids);
 }

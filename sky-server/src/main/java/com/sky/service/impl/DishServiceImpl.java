@@ -2,10 +2,12 @@ package com.sky.service.impl;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import com.sky.constant.MessageConstant;
 import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Dish;
 import com.sky.entity.DishFlavor;
+import com.sky.exception.DeletionNotAllowedException;
 import com.sky.mapper.DishFlavorsMapper;
 import com.sky.mapper.DishMapper;
 import com.sky.result.PageResult;
@@ -94,6 +96,16 @@ public class DishServiceImpl implements DishService {
     @Override
     @Transactional(rollbackFor =  Exception.class)
     public void deleteDishById(List<Long> ids) {
+        // 如果菜品在售中就不能删除
+        long countOnSale = dishMapper.getDishStatus(ids);
+        if (countOnSale > 0) {
+            throw new DeletionNotAllowedException(MessageConstant.DISH_ON_SALE);
+        }
+        // 如果菜品关联了套餐就不能删除
+        long countInSetMeal = dishMapper.getDishOfSetMeal(ids);
+        if (countInSetMeal > 0) {
+            throw new DeletionNotAllowedException(MessageConstant.DISH_BE_RELATED_BY_SETMEAL);
+        }
         // 删除菜品的同时 对应的flavors也需要删除
         dishFlavorsMapper.deleteDishFlavors(ids);
         dishMapper.deleteDishById(ids);

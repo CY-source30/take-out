@@ -55,7 +55,7 @@
                dish.image,
                dish.status,
                dish.update_time,
-               cat.name as catefory_name
+               cat.name as category_name
         from category as cat right join dish on cat.id = dish.category_id
         where dish.id = #{id}
     </select>
@@ -107,4 +107,19 @@
           #{description},#{status},#{createTime},
           #{updateTime},#{createUser},#{updateUser})
     </insert>
+
+    <select id="getDishStatus" resultType="java.lang.Long">
+        select count(*) from dish where id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+        and status = 1
+    </select>
+
+    <select id="getDishOfSetMeal" resultType="java.lang.Long">
+        select count(*) from setmeal_dish where dish_id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </select>
 </mapper>

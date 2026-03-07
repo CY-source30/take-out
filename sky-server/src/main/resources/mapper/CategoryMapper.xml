@@ -32,6 +32,13 @@
         select * from category where type = #{type}
     </select>
 
+    <select id="SetMealCountById" resultType="java.lang.Integer">
+        select count(*) from setmeal where category_id = #{id}
+    </select>
+
+    <select id="DishCountById" resultType="java.lang.Integer">
+        select count(*) from dish where category_id = #{id}
+    </select>
 
 
 </mapper>
