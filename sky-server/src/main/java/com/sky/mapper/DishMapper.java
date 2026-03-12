@@ -8,6 +8,7 @@ import com.sky.entity.DishFlavor;
 import com.sky.enumeration.OperationType;
 import com.sky.vo.DishVO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -17,7 +18,7 @@ public interface DishMapper {
 
     List<Dish> getDishByCategoryId(long categoryId);
 
-    List<DishFlavor> getDishFavoursById(long id);
+    List<DishFlavor> getDishFlavorsById(List<Long> ids);
 
     DishVO getDishCategoryById(long id);
 
@@ -32,4 +33,9 @@ public interface DishMapper {
     long getDishStatus(List<Long> ids);
 
     long getDishOfSetMeal(List<Long> ids);
+
+    List<Dish> getDishByCategoryWithStatusId(Dish dish);
+
+    @Select("select category_id from dish where id = #{id}")
+    Long getDishCategoryId(long id);
 }

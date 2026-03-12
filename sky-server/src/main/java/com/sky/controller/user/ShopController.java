@@ -23,6 +23,7 @@ public class ShopController {
     @GetMapping("/status")
     public Result<Integer> getShopStatus() {
         Integer status = (Integer) redisTemplate.opsForValue().get(Key);
+        log.info("获取到的店铺营业状态为：{}", status);
         return Result.success(status);
     }
 }

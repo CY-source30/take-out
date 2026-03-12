@@ -39,13 +39,7 @@
         from dish where category_id = #{categoryId}
     </select>
 
-    <select id="getDishFavoursById" resultType="dishFlavor">
-        select df.id,
-               dish_id,
-               name,
-               value
-        from dish_flavor df where df.dish_id = #{id}
-    </select>
+
 
     <select id="getDishCategoryById" resultType="com.sky.vo.DishVO">
         select dish.id,
@@ -121,5 +115,15 @@
         <foreach collection="ids" item="id" separator="," open="(" close=")">
             #{id}
         </foreach>
+    </select>
+
+    <select id="getDishFlavorsById" resultType="com.sky.entity.DishFlavor">
+        select * from dish_flavor where dish_id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getDishByCategoryWithStatusId" resultType="com.sky.entity.Dish">
+        select * from dish where category_id = #{categoryId} and status = #{status}
     </select>
 </mapper>

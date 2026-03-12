@@ -22,4 +22,7 @@ public interface DishService {
     void deleteDishById(List<Long> ids);
 
     void addDish(DishDTO dishDTO);
+
+    // 小程序端根据id查找菜品列表
+    List<DishVO> getDishListByCategoryId(Dish dish);
 }

@@ -80,4 +80,27 @@
         </foreach>
         and status = 1
     </select>
+
+    <select id="list" resultType="com.sky.entity.Setmeal">
+        select * from setmeal
+        <where>
+            <if test="name != null and name !=''">
+                and setmeal.name like concat('%',#{name},'%')
+            </if>
+            <if test="categoryId != null">
+                and setmeal.category_id = #{categoryId}
+            </if>
+            <if test="status != null">
+                and setmeal.status = #{status}
+            </if>
+        </where>
+    </select>
+    <select id="getDishItemById" resultType="com.sky.vo.DishItemVO">
+        select setmeal_dish.copies,
+               dish.description,
+               dish.image,
+               dish.name
+            from setmeal_dish left join dish on setmeal_dish.dish_id = dish.id
+        where setmeal_dish.setmeal_id = #{id}
+    </select>
 </mapper>

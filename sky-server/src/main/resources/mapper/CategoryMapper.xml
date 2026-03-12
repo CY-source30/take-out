@@ -29,7 +29,12 @@
     </update>
 
     <select id="getCategoryList" resultType="com.sky.entity.Category">
-        select * from category where type = #{type}
+        select * from category
+        <where>
+            <if test="type != null">
+                type = #{type}
+            </if>
+        </where>
     </select>
 
     <select id="SetMealCountById" resultType="java.lang.Integer">
@@ -39,6 +44,4 @@
     <select id="DishCountById" resultType="java.lang.Integer">
         select count(*) from dish where category_id = #{id}
     </select>
-
-
 </mapper>
