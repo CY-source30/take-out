@@ -20,7 +20,7 @@ public interface DishMapper {
 
     List<DishFlavor> getDishFlavorsById(List<Long> ids);
 
-    DishVO getDishCategoryById(long id);
+    DishVO getDishWithCategoryById(long id);
 
     @AutoFill(value = OperationType.UPDATE)
     void updateDish(Dish dish);

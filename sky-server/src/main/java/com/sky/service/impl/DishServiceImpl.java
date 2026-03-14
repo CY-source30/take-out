@@ -62,7 +62,7 @@ public class DishServiceImpl implements DishService {
         // 先对菜品和口味 进行连表查询 获得这个菜品的口味集合
         List<DishFlavor> flavors = dishMapper.getDishFlavorsById(Arrays.asList(id));
         // 再对菜品以及分类进行连表查询 最重要的是同时获得这个菜品的分类姓名
-        DishVO dishVO = dishMapper.getDishCategoryById(id);
+        DishVO dishVO = dishMapper.getDishWithCategoryById(id);
         dishVO.setFlavors(flavors);
         return dishVO;
     }

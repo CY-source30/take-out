@@ -41,7 +41,7 @@
 
 
 
-    <select id="getDishCategoryById" resultType="com.sky.vo.DishVO">
+    <select id="getDishWithCategoryById" resultType="com.sky.vo.DishVO">
         select dish.id,
                dish.name,
                dish.category_id,
