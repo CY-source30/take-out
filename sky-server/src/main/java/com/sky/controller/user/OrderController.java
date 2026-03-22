@@ -1,5 +1,6 @@
 package com.sky.controller.user;
 
+import com.sky.dto.OrdersCancelDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
 import com.sky.result.PageResult;
@@ -73,7 +74,9 @@ public class OrderController {
     @ApiOperation("取消订单")
     @PutMapping("/cancel/{id}")
     public Result cancelPayment(@PathVariable Long id) {
-        orderService.cancelPayment(id);
+        OrdersCancelDTO ordersCancelDTO = new OrdersCancelDTO();
+        ordersCancelDTO.setId(id);
+        orderService.cancelPayment(ordersCancelDTO);
         return Result.success();
     }
 

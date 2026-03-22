@@ -3,8 +3,11 @@ package com.sky.mapper;
 import com.github.pagehelper.Page;
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.entity.Orders;
+import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+
+import java.util.Map;
 
 @Mapper
 public interface OrderMapper {
@@ -40,4 +43,11 @@ public interface OrderMapper {
      * @return
      */
     Orders getPaymentById(Long id);
+
+    /**
+     * @MapKey 是指定 sql查询的结果是以status为key值
+     * @return
+     */
+    @MapKey("status")
+    Map<Integer,Map<String,Object>> getOrderStatistics();
 }

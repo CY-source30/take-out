@@ -51,10 +51,29 @@
             <if test="status != null">
                 and status = #{status}
             </if>
+            <if test="number != null and number != ''">
+                and number = #{number}
+            </if>
+            <if test="phone != null and phone != ''">
+                and phone = #{phone}
+            </if>
+            <if test="beginTime != null and endTime != null">
+                and order_time between #{beginTime} and #{endTime}
+            </if>
         </where>
         order by order_time desc
     </select>
+
     <select id="getPaymentById" resultType="com.sky.entity.Orders">
         select * from orders where id = #{id}
     </select>
+
+    <select id="getOrderStatistics" resultType="java.util.Map">
+        select status , count(*) as num
+        from orders
+        where status in (2,3,4)
+        group by status
+    </select>
+
+
 </mapper>

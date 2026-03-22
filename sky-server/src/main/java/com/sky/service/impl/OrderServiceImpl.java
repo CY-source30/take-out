@@ -5,9 +5,7 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
-import com.sky.dto.OrdersPageQueryDTO;
-import com.sky.dto.OrdersPaymentDTO;
-import com.sky.dto.OrdersSubmitDTO;
+import com.sky.dto.*;
 import com.sky.entity.*;
 import com.sky.exception.AddressBookBusinessException;
 import com.sky.exception.OrderBusinessException;
@@ -17,6 +15,7 @@ import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
+import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
 import lombok.extern.slf4j.Slf4j;
@@ -246,9 +245,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void cancelPayment(Long id) {
+    public void cancelPayment(OrdersCancelDTO ordersCancelDTO) {
         // 1. 根据id查询订单
-        Orders payment = orderMapper.getPaymentById(id);
+        Orders payment = orderMapper.getPaymentById(ordersCancelDTO.getId());
 
         // 2. 校验：订单是否存在
         if (payment == null) {
@@ -269,11 +268,11 @@ public class OrderServiceImpl implements OrderService {
             // 如果是已支付但待接单，模拟退款逻辑
             if (status.equals(Orders.TO_BE_CONFIRMED)) {
                 payment.setPayStatus(Orders.REFUND); // 模拟设置支付状态为已退款
-                log.info("订单{}已支付，执行模拟退款逻辑...", id);
+                log.info("订单{}已支付，执行模拟退款逻辑...", ordersCancelDTO.getId());
             }
 
             payment.setStatus(Orders.CANCELLED);
-            payment.setCancelReason("用户取消");
+            payment.setCancelReason(ordersCancelDTO.getCancelReason());
             payment.setCancelTime(LocalDateTime.now());
             orderMapper.update(payment);
 
@@ -281,6 +280,99 @@ public class OrderServiceImpl implements OrderService {
             // 商家已接单、派送中、已完成等状态，不允许用户直接取消
             throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
         }
+    }
+
+    /*
+    此处开始为 服务端 管理订单代码
+    * */
+
+    @Override
+    public PageResult getOrderByCondition(OrdersPageQueryDTO ordersPageQueryDTO) {
+        PageHelper.startPage(ordersPageQueryDTO.getPage(), ordersPageQueryDTO.getPageSize());
+
+        Page p = orderMapper.getHistoryPaymentList(ordersPageQueryDTO);
+        PageResult pageResult = new PageResult();
+        pageResult.setTotal(p.getTotal());
+        pageResult.setRecords(p.getResult());
+
+        return pageResult;
+    }
+
+    @Override
+    public OrderStatisticsVO getOrderStatistics() {
+        Map<Integer, Map<String, Object>> orderMap = orderMapper.getOrderStatistics();
+
+        Integer confirmed = getStatusNum(orderMap, Orders.CONFIRMED);
+        Integer toBeConfirmed = getStatusNum(orderMap, Orders.TO_BE_CONFIRMED);
+        Integer deliverInProgress = getStatusNum(orderMap, Orders.DELIVERY_IN_PROGRESS);
+
+        return OrderStatisticsVO.builder()
+                .confirmed(confirmed)
+                .toBeConfirmed(toBeConfirmed)
+                .deliveryInProgress(deliverInProgress)
+                .build();
+    }
+
+    @Override
+    public void completeOrder(Long id) {
+        Orders payment = orderMapper.getPaymentById(id);
+        Orders order = Orders.builder()
+                .id(id)
+                .status(Orders.COMPLETED)
+                .deliveryTime(LocalDateTime.now()).build();
+        orderMapper.update(order);
+    }
+
+    @Override
+    public void cancelOrder(OrdersCancelDTO ordersCancelDTO) {
+        Orders orderById = orderMapper.getPaymentById(ordersCancelDTO.getId());
+        Orders order = Orders.builder()
+                .id(ordersCancelDTO.getId())
+                .status(Orders.CANCELLED)
+                .cancelReason(ordersCancelDTO.getCancelReason())
+                .cancelTime(LocalDateTime.now())
+                .build();
+        orderMapper.update(order);
+    }
+
+    @Override
+    public void rejectOrder(OrdersRejectionDTO ordersRejectionDTO) {
+        Orders order = Orders.builder()
+                .id(ordersRejectionDTO.getId())
+                .status(Orders.CANCELLED)
+                .cancelReason(ordersRejectionDTO.getRejectionReason())
+                .cancelTime(LocalDateTime.now())
+                .build();
+        orderMapper.update(order);
+    }
+
+    @Override
+    public void confirmOrder(OrdersConfirmDTO ordersConfirmDTO) {
+        Orders order = Orders.builder().id(ordersConfirmDTO.getId())
+                .status(Orders.CONFIRMED)
+                .build();
+        orderMapper.update(order);
+    }
+
+    @Override
+    public void deliveryOrder(Long id) {
+        Orders order = Orders.builder()
+                .id(id)
+                .status(Orders.DELIVERY_IN_PROGRESS)
+                .build();
+        orderMapper.update(order);
+    }
+
+    private Integer getStatusNum(Map<Integer, Map<String, Object>> orderMap, Integer status) {
+        if (orderMap == null || orderMap.isEmpty()) {
+            return 0;
+        }
+        Map<String, Object> map = orderMap.get(status);
+        if (map == null || map.isEmpty()) {
+            return 0;
+        }
+        Object num = map.get("num");
+        return Integer.valueOf(num.toString());
     }
 
 
