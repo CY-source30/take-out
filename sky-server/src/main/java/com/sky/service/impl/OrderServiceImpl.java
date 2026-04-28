@@ -1,5 +1,6 @@
 package com.sky.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
@@ -18,6 +19,7 @@ import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
+import com.sky.webSocket.WebSocketServer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +45,8 @@ public class OrderServiceImpl implements OrderService {
     private UserMapper userMapper;
     @Autowired
     private WeChatPayUtil weChatPayUtil;
+    @Autowired
+    private WebSocketServer webSocketServer;
 
 
     @Override
@@ -147,6 +151,14 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         orderMapper.update(orders);
+
+        HashMap<Object, Object> map = new HashMap<>();
+        map.put("type",1);   // 1 表示来单提醒 2表示客户催单
+        map.put("orderId",ordersDB.getId());
+        map.put("content","新订单号为" + ordersDB.getNumber());
+
+        String jsonString = JSON.toJSONString(map);
+        webSocketServer.sendToAllClient(jsonString);
     }
 
     /**
@@ -361,6 +373,22 @@ public class OrderServiceImpl implements OrderService {
                 .status(Orders.DELIVERY_IN_PROGRESS)
                 .build();
         orderMapper.update(order);
+    }
+
+    @Override
+    public void reminderOrder(Long id) {
+        Orders order = orderMapper.getPaymentById(id);
+        if (order == null) {
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+        HashMap<Object, Object> map = new HashMap<>();
+        map.put("type",2);     // 1表示来单提醒 2表示客户催单
+        map.put("orderId",order.getId());
+        map.put("content",order.getNumber()+"订单开始催单了");
+
+        String jsonString = JSON.toJSONString(map);
+        // 通过webSocketServer发送所有信息给所有的客户端
+        webSocketServer.sendToAllClient(jsonString);
     }
 
     private Integer getStatusNum(Map<Integer, Map<String, Object>> orderMap, Integer status) {

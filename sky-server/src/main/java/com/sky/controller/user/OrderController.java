@@ -80,4 +80,11 @@ public class OrderController {
         return Result.success();
     }
 
+    @ApiOperation("催单")
+    @GetMapping("/reminder/{id}")
+    public Result reminderOrder(@PathVariable Long id) {
+        orderService.reminderOrder(id);
+        return Result.success();
+    }
+
 }

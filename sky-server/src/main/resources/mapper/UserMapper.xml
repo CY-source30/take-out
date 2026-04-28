@@ -7,4 +7,20 @@
         values (#{openid}, #{name}, #{phone}, #{sex}, #{idNumber}, #{avatar}, #{createTime})
     </insert>
 
+    <select id="getNewUserCountBatch" resultType="com.sky.dto.UserCountDTO">
+        SELECT
+            DATE(create_time) AS reportDate,
+            COUNT(*) AS userCount
+        FROM user
+        WHERE create_time &gt;= #{begin}
+          AND create_time &lt;= #{end}
+        GROUP BY reportDate
+        ORDER BY reportDate
+    </select>
+
+    <select id="getUserCountBefore" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM user WHERE create_time &lt; #{begin}
+    </select>
+
+
 </mapper>

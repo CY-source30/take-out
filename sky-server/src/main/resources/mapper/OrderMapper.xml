@@ -75,5 +75,12 @@
         group by status
     </select>
 
+    <select id="getNewUserCountBatch" resultType="com.sky.dto.OrderTurnoverCountDTO">
+        select DATE (order_time) as reportDate,
+        sum(amount) as TurnoverCount
+        from orders
+        group by reportDate
+    </select>
+
 
 </mapper>

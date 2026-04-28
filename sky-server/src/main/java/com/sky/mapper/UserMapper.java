@@ -1,8 +1,12 @@
 package com.sky.mapper;
 
+import com.sky.dto.UserCountDTO;
 import com.sky.entity.User;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+
+import java.time.LocalDate;
+import java.util.List;
 
 @Mapper
 public interface UserMapper {
@@ -15,4 +19,8 @@ public interface UserMapper {
 
     // 新插入用户
     void insert(User user);
+
+    List<UserCountDTO> getNewUserCountBatch(LocalDate begin, LocalDate end);
+
+    Integer getUserCountBefore(LocalDate begin);
 }

@@ -43,4 +43,6 @@ public interface OrderService {
     void confirmOrder(OrdersConfirmDTO ordersConfirmDTO);
 
     void deliveryOrder(Long id);
+
+    void reminderOrder(Long id);
 }
