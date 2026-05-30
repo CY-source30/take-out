@@ -82,5 +82,61 @@
         group by reportDate
     </select>
 
+    <select id="getOrderCountBatch" resultType="com.sky.dto.OrderTurnoverCountDTO">
+        select date(order_time) as reportDate,
+               count(*) as TurnoverCount
+        from orders
+        where order_time &gt;= #{beginTime}
+          and order_time &lt; #{endTime}
+        group by reportDate
+        order by reportDate
+    </select>
+
+    <select id="getValidOrderCountBatch" resultType="com.sky.dto.OrderTurnoverCountDTO">
+        select date(order_time) as reportDate,
+               count(*) as TurnoverCount
+        from orders
+        where order_time &gt;= #{beginTime}
+          and order_time &lt; #{endTime}
+          and status = #{status}
+        group by reportDate
+        order by reportDate
+    </select>
+
+    <select id="getSalesTop10" resultType="com.sky.dto.GoodsSalesDTO">
+        select od.name,
+               sum(od.number) as number
+        from order_detail od
+                 inner join orders o on od.order_id = o.id
+        where o.order_time &gt;= #{beginTime}
+          and o.order_time &lt; #{endTime}
+          and o.status = #{status}
+        group by od.name
+        order by number desc
+        limit 10
+    </select>
+
+    <select id="countByTime" resultType="java.lang.Integer">
+        select count(*)
+        from orders
+        where order_time &gt;= #{beginTime}
+          and order_time &lt; #{endTime}
+    </select>
+
+    <select id="countByTimeAndStatus" resultType="java.lang.Integer">
+        select count(*)
+        from orders
+        where order_time &gt;= #{beginTime}
+          and order_time &lt; #{endTime}
+          and status = #{status}
+    </select>
+
+    <select id="sumAmountByTimeAndStatus" resultType="java.lang.Double">
+        select sum(amount)
+        from orders
+        where order_time &gt;= #{beginTime}
+          and order_time &lt; #{endTime}
+          and status = #{status}
+    </select>
 
 </mapper>

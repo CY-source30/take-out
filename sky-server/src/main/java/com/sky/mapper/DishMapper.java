@@ -8,6 +8,7 @@ import com.sky.entity.DishFlavor;
 import com.sky.enumeration.OperationType;
 import com.sky.vo.DishVO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
@@ -38,4 +39,6 @@ public interface DishMapper {
 
     @Select("select category_id from dish where id = #{id}")
     Long getDishCategoryId(long id);
+
+    Integer countByStatus(@Param("status") Integer status);
 }

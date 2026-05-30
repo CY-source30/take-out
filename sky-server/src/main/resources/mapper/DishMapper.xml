@@ -126,4 +126,10 @@
     <select id="getDishByCategoryWithStatusId" resultType="com.sky.entity.Dish">
         select * from dish where category_id = #{categoryId} and status = #{status}
     </select>
+
+    <select id="countByStatus" resultType="java.lang.Integer">
+        select count(*)
+        from dish
+        where status = #{status}
+    </select>
 </mapper>

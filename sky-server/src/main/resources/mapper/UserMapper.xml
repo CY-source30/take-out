@@ -22,5 +22,11 @@
         SELECT COUNT(*) FROM user WHERE create_time &lt; #{begin}
     </select>
 
+    <select id="countByTime" resultType="java.lang.Integer">
+        select count(*)
+        from user
+        where create_time &gt;= #{beginTime}
+          and create_time &lt; #{endTime}
+    </select>
 
 </mapper>

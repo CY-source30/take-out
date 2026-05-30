@@ -1,11 +1,13 @@
 package com.sky.mapper;
 
 import com.github.pagehelper.Page;
+import com.sky.dto.GoodsSalesDTO;
 import com.sky.dto.OrderTurnoverCountDTO;
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.entity.Orders;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.time.LocalDate;
@@ -59,4 +61,26 @@ public interface OrderMapper {
     List<Orders> getPaymentOverTime(Integer status, LocalDateTime orderTime);
 
     List<OrderTurnoverCountDTO> getNewUserCountBatch(LocalDate begin, LocalDate end);
+
+    List<OrderTurnoverCountDTO> getOrderCountBatch(@Param("beginTime") LocalDateTime beginTime,
+                                                   @Param("endTime") LocalDateTime endTime);
+
+    List<OrderTurnoverCountDTO> getValidOrderCountBatch(@Param("beginTime") LocalDateTime beginTime,
+                                                        @Param("endTime") LocalDateTime endTime,
+                                                        @Param("status") Integer status);
+
+    List<GoodsSalesDTO> getSalesTop10(@Param("beginTime") LocalDateTime beginTime,
+                                      @Param("endTime") LocalDateTime endTime,
+                                      @Param("status") Integer status);
+
+    Integer countByTime(@Param("beginTime") LocalDateTime beginTime,
+                        @Param("endTime") LocalDateTime endTime);
+
+    Integer countByTimeAndStatus(@Param("beginTime") LocalDateTime beginTime,
+                                 @Param("endTime") LocalDateTime endTime,
+                                 @Param("status") Integer status);
+
+    Double sumAmountByTimeAndStatus(@Param("beginTime") LocalDateTime beginTime,
+                                    @Param("endTime") LocalDateTime endTime,
+                                    @Param("status") Integer status);
 }
